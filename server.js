@@ -102,6 +102,18 @@ if (!SHIPPING_ALLOWED_COUNTRIES.length || SHIPPING_ALLOWED_COUNTRIES.some((count
 app.disable('x-powered-by');
 // Vercel overwrites X-Forwarded-For with the actual client IP, so trust only its edge hop.
 app.set('trust proxy', IS_VERCEL ? 1 : trustProxyHops);
+app.use((req, _res, next) => {
+  // Vercel rewrites /api/* to this function with the original path in __path.
+  const rewrittenPath = req.query && req.query.__path;
+  if (
+    typeof rewrittenPath === 'string' &&
+    (rewrittenPath === 'create-checkout-session' || rewrittenPath.startsWith('api/'))
+  ) {
+    delete req.query.__path;
+    req.url = `/${rewrittenPath}`;
+  }
+  next();
+});
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
@@ -559,12 +571,16 @@ app.delete('/api/products/:id', requireSameOrigin, requireAdmin, async (req, res
 
 const PORT = 4242;
 const HOST = process.env.HOST || '127.0.0.1';
-app.listen(PORT, HOST, () => {
-  console.log(`Server running on ${HOST}:${PORT}`);
-  if (!process.env.STRIPE_SECRET_KEY) {
-    console.error('ERROR: STRIPE_SECRET_KEY is missing in .env file!');
-  }
-  if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
-    console.error('ERROR: ADMIN_USERNAME and ADMIN_PASSWORD must be set in .env for admin login.');
-  }
-});
+if (!IS_VERCEL) {
+  app.listen(PORT, HOST, () => {
+    console.log(`Server running on ${HOST}:${PORT}`);
+    if (!process.env.STRIPE_SECRET_KEY) {
+      console.error('ERROR: STRIPE_SECRET_KEY is missing in .env file!');
+    }
+    if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
+      console.error('ERROR: ADMIN_USERNAME and ADMIN_PASSWORD must be set in .env for admin login.');
+    }
+  });
+}
+
+export default app;

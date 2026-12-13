@@ -11,3 +11,5 @@ testsprite_*.log
 .agents/
 .cursor/
 nul
+
+.vercel/

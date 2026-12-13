@@ -1,6 +1,20 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "products.json"
+    }
+  },
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api?__path=api/$1"
+    },
+    {
+      "source": "/create-checkout-session",
+      "destination": "/api?__path=create-checkout-session"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"

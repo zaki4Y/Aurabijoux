@@ -10,6 +10,7 @@ const ProductDetail = () => {
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const { addToCart } = useCart();
   const { showToast } = useToast();
@@ -18,13 +19,22 @@ const ProductDetail = () => {
   useEffect(() => {
     const loadProduct = async () => {
       setLoading(true);
+      setError(null);
       try {
         const response = await fetch('/api/products');
+        if (!response.ok) {
+          throw new Error(`Product catalog request failed with status ${response.status}`);
+        }
         const products = await response.json();
-        const foundProduct = products.find(p => p.id === parseInt(id));
-        setProduct(foundProduct);
+        if (!Array.isArray(products)) {
+          throw new Error('Product catalog response is invalid');
+        }
+        const foundProduct = products.find(p => Number(p.id) === Number(id));
+        setProduct(foundProduct || null);
       } catch (error) {
         console.error('Error loading product:', error);
+        setProduct(null);
+        setError('The product catalog could not be loaded. Please try again.');
       } finally {
         setLoading(false);
       }
@@ -63,6 +73,12 @@ const ProductDetail = () => {
       {loading ? (
         <div className="flex justify-center items-center min-h-[50vh]">
           <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary-500"></div>
+        </div>
+      ) : error ? (
+        <div className="container-luxury text-center">
+          <h1 className="text-section mb-6">Unable to Load Product</h1>
+          <p className="text-neutral-700 dark:text-neutral-100 mb-6">{error}</p>
+          <Link to="/shop" className="btn-primary">Back to Shop</Link>
         </div>
       ) : !product ? (
         <div className="container-luxury text-center">

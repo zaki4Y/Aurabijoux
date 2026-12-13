@@ -34,5 +34,7 @@ Single npm package (npm + `package-lock.json`, Node 20+). React 18/Vite SPA in `
 - CSP is duplicated in `index.html` (dev, allows Vite websockets) and `vercel.json` (prod). Any new external API/font/image origin must be added to both, or requests will be blocked.
 
 ## Deploy notes
-- `vercel.json` rewrites every path to `index.html` and sets security headers. There is no checked-in serverless API wrapper for `server.js`; verify the deployment setup before assuming the API ships with the frontend.
-- `.env`, `.cursor/`, `.agents/`, TestSprite temp files and logs are gitignored.
+- Vercel builds `api/index.js` as one function that exports the Express app in `server.js` (which only calls `listen` outside Vercel). `functions.includeFiles` keeps `products.json` in the bundle for the first Redis seed.
+- `vercel.json` pins the Vite framework, rewrites `/api/*` and `/create-checkout-session` to `/api?__path=...`, then falls back to `/index.html`. `server.js` maps `__path` back to the real route because Vercel rewrites replace the request path.
+- Production needs Upstash Redis (`KV_REST_API_URL` / `KV_REST_API_TOKEN`), an HTTPS `CLIENT_URL`, and an admin password of at least 16 bytes. Preview deployments use Vercel Authentication; test them with `vercel curl`.
+- `.env`, `.env.local`, `.vercel/`, `.cursor/`, `.agents/`, TestSprite temp files and logs are gitignored.
