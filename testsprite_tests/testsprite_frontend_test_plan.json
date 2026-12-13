@@ -1,0 +1,343 @@
+[
+  {
+    "id": "TC001",
+    "title": "Load Product Catalog with Categories",
+    "description": "Verify that the product catalog loads successfully with all product categories displayed correctly.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to the product catalog page"
+      },
+      {
+        "type": "assertion",
+        "description": "Check that all product categories are listed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify products are displayed under correct categories"
+      }
+    ]
+  },
+  {
+    "id": "TC002",
+    "title": "Add Single Product to Cart",
+    "description": "Ensure that a single product can be added to the cart successfully from the product catalog.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to a product detail page"
+      },
+      {
+        "type": "action",
+        "description": "Click on the 'Add to Cart' button"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify that the product is added to the cart and cart count updates correctly"
+      }
+    ]
+  },
+  {
+    "id": "TC003",
+    "title": "Add Multiple Products to Cart",
+    "description": "Verify that multiple different products can be added to the cart and the cart correctly reflects all items.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to multiple product detail pages"
+      },
+      {
+        "type": "action",
+        "description": "Add different products to the cart"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify cart displays all added products with correct quantities and prices"
+      }
+    ]
+  },
+  {
+    "id": "TC004",
+    "title": "Update Product Quantity in Cart",
+    "description": "Verify that the quantity of a product in the cart can be updated and the cart total recalculates correctly.",
+    "category": "functional",
+    "priority": "Medium",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Add a product to the cart"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the cart page"
+      },
+      {
+        "type": "action",
+        "description": "Increase the quantity of the product"
+      },
+      {
+        "type": "assertion",
+        "description": "Check if the product quantity updates and the total price recalculates accordingly"
+      },
+      {
+        "type": "action",
+        "description": "Decrease the quantity of the product to 1"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the quantity updates and total price matches"
+      }
+    ]
+  },
+  {
+    "id": "TC005",
+    "title": "Remove Product from Cart",
+    "description": "Verify that a user can remove a product from the cart and the cart updates accordingly.",
+    "category": "functional",
+    "priority": "Medium",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Add a product to the cart"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the cart"
+      },
+      {
+        "type": "action",
+        "description": "Remove the product from the cart"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the product is no longer in the cart and cart count decreases"
+      }
+    ]
+  },
+  {
+    "id": "TC006",
+    "title": "Complete Checkout Process Successfully",
+    "description": "Verify that the checkout process completes successfully with valid user and payment information.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Add products to the cart"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the checkout page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in valid shipping information"
+      },
+      {
+        "type": "action",
+        "description": "Provide valid payment details"
+      },
+      {
+        "type": "action",
+        "description": "Submit the order"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify order confirmation is shown with correct order details"
+      }
+    ]
+  },
+  {
+    "id": "TC007",
+    "title": "Checkout Process with Missing Required Fields",
+    "description": "Verify that the checkout process displays appropriate error messages when required fields are missing.",
+    "category": "error handling",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Add products to the cart"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the checkout page"
+      },
+      {
+        "type": "action",
+        "description": "Leave required shipping information fields empty"
+      },
+      {
+        "type": "action",
+        "description": "Submit the order"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify error messages appear for missing required fields"
+      }
+    ]
+  },
+  {
+    "id": "TC008",
+    "title": "Checkout Process with Invalid Payment Information",
+    "description": "Verify that the checkout fails and displays an appropriate error when payment details are invalid.",
+    "category": "error handling",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Add products to the cart"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the checkout page"
+      },
+      {
+        "type": "action",
+        "description": "Fill in valid shipping information"
+      },
+      {
+        "type": "action",
+        "description": "Provide invalid payment details"
+      },
+      {
+        "type": "action",
+        "description": "Submit the order"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify that a payment error is shown and order is not completed"
+      }
+    ]
+  },
+  {
+    "id": "TC009",
+    "title": "Access Admin Dashboard and View Products",
+    "description": "Verify that the admin dashboard is accessible and all products are listed correctly for management.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Login as admin user"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to the admin dashboard"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify all products are visible with correct details"
+      }
+    ]
+  },
+  {
+    "id": "TC010",
+    "title": "Add New Product via Admin Dashboard",
+    "description": "Verify that a new product can be added successfully through the admin dashboard.",
+    "category": "functional",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Login to admin dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to product management section"
+      },
+      {
+        "type": "action",
+        "description": "Fill in valid product details and submit"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new product appears in the product list"
+      }
+    ]
+  },
+  {
+    "id": "TC011",
+    "title": "Edit Existing Product via Admin Dashboard",
+    "description": "Verify that product details can be edited and saved successfully in the admin dashboard.",
+    "category": "functional",
+    "priority": "Medium",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Login to admin dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Select an existing product to edit"
+      },
+      {
+        "type": "action",
+        "description": "Modify product details and save changes"
+      },
+      {
+        "type": "assertion",
+        "description": "Confirm that product details update successfully"
+      }
+    ]
+  },
+  {
+    "id": "TC012",
+    "title": "Delete Product via Admin Dashboard",
+    "description": "Verify that an admin can delete a product and the product is removed from the catalog.",
+    "category": "functional",
+    "priority": "Medium",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Login to the admin dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Locate a product and initiate delete action"
+      },
+      {
+        "type": "action",
+        "description": "Confirm deletion prompt"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the product is removed from the dashboard and product catalog"
+      }
+    ]
+  },
+  {
+    "id": "TC013",
+    "title": "Admin Dashboard Access Control",
+    "description": "Verify that only authenticated admin users can access the admin dashboard.",
+    "category": "security",
+    "priority": "High",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Try to access admin dashboard without login"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify access is denied and redirected to login page"
+      },
+      {
+        "type": "action",
+        "description": "Login as a non-admin user"
+      },
+      {
+        "type": "action",
+        "description": "Attempt to access admin dashboard"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify access is denied for non-admin users"
+      }
+    ]
+  }
+]

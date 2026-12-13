@@ -1,0 +1,12 @@
+{
+    "name": "Aura Jewelry Store",
+    "description": "A luxury jewelry e-commerce website",
+    "features": [
+        "Product catalog with categories",
+        "Add to cart functionality",
+        "Checkout process",
+        "Admin dashboard for product management"
+    ],
+    "baseUrl": "http://localhost:5173",
+    "apiUrl": "http://localhost:4242"
+}

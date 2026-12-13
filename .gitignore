@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+npm-debug.log*
+testsprite_tests/tmp/
+testsprite_*.log
+.cursor/debug.log
+.cursor/mcp-testsprite.json
+.agents/
+.cursor/
+nul
