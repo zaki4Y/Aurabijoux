@@ -17,6 +17,26 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PRODUCTS_FILE = path.join(__dirname, 'products.json');
+const REDIS_REST_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '';
+const REDIS_REST_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '';
+const REDIS_ENABLED = Boolean(REDIS_REST_URL && REDIS_REST_TOKEN);
+const IS_VERCEL = Boolean(process.env.VERCEL);
+
+if (Boolean(REDIS_REST_URL) !== Boolean(REDIS_REST_TOKEN)) {
+  throw new Error('Both Upstash Redis REST URL and token must be configured together.');
+}
+
+if ((process.env.NODE_ENV === 'production' || IS_VERCEL) && !REDIS_ENABLED) {
+  throw new Error('Configure Upstash Redis before starting the production API.');
+}
+
+if (REDIS_ENABLED) {
+  const redisUrl = new URL(REDIS_REST_URL);
+  if (redisUrl.protocol !== 'https:' || redisUrl.username || redisUrl.password || redisUrl.search || redisUrl.hash) {
+    throw new Error('Upstash Redis REST URL must be an HTTPS endpoint without credentials or query parameters.');
+  }
+}
+
 const configuredClientUrl = new URL(process.env.CLIENT_URL || 'http://127.0.0.1:3001');
 if (
   !['http:', 'https:'].includes(configuredClientUrl.protocol) ||
@@ -31,7 +51,7 @@ if (
 const CLIENT_URL = configuredClientUrl.origin;
 const CLIENT_ORIGIN = CLIENT_URL;
 const HTTPS_DEPLOYMENT = configuredClientUrl.protocol === 'https:';
-if (process.env.NODE_ENV === 'production' && !HTTPS_DEPLOYMENT) {
+if ((process.env.NODE_ENV === 'production' || IS_VERCEL) && !HTTPS_DEPLOYMENT) {
   throw new Error('CLIENT_URL must use HTTPS in production.');
 }
 const SHIPPING_ALLOWED_COUNTRIES = (process.env.SHIPPING_ALLOWED_COUNTRIES || 'MA')
@@ -45,9 +65,27 @@ const rateLimitBuckets = new Map();
 const MAX_RATE_LIMIT_BUCKETS = 10000;
 let rateLimitOperations = 0;
 const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS || 0);
+const PRODUCTS_REDIS_KEY = 'aura:products';
+const RATE_LIMIT_SCRIPT = "local count = redis.call('INCR', KEYS[1]); if count == 1 then redis.call('PEXPIRE', KEYS[1], ARGV[1]); end; return count";
+
+const redisCommand = async (command) => {
+  const response = await fetch(REDIS_REST_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${REDIS_REST_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(command),
+  });
+
+  if (!response.ok) throw new Error(`Redis request failed with status ${response.status}`);
+  const result = await response.json();
+  if (result.error) throw new Error('Redis command failed');
+  return result.result;
+};
 
 if (
-  process.env.NODE_ENV === 'production' &&
+  (process.env.NODE_ENV === 'production' || IS_VERCEL) &&
   (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD || Buffer.byteLength(process.env.ADMIN_PASSWORD, 'utf8') < 16)
 ) {
   throw new Error('Production admin credentials must be configured with a password of at least 16 bytes.');
@@ -62,7 +100,8 @@ if (!SHIPPING_ALLOWED_COUNTRIES.length || SHIPPING_ALLOWED_COUNTRIES.some((count
 }
 
 app.disable('x-powered-by');
-app.set('trust proxy', trustProxyHops);
+// Vercel overwrites X-Forwarded-For with the actual client IP, so trust only its edge hop.
+app.set('trust proxy', IS_VERCEL ? 1 : trustProxyHops);
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
@@ -90,7 +129,18 @@ const rejectCrossSiteRead = (req, res, next) => {
   next();
 };
 
-const isRateLimited = (key, limit, windowMs) => {
+const isRateLimited = async (key, limit, windowMs) => {
+  if (REDIS_ENABLED) {
+    const count = Number(await redisCommand([
+      'EVAL',
+      RATE_LIMIT_SCRIPT,
+      '1',
+      `aura:rate-limit:${key}`,
+      String(windowMs),
+    ]));
+    return count > limit;
+  }
+
   const now = Date.now();
   rateLimitOperations += 1;
   if (rateLimitOperations % 256 === 0) {
@@ -99,27 +149,36 @@ const isRateLimited = (key, limit, windowMs) => {
     }
   }
 
-  let bucket = rateLimitBuckets.get(key);
+  const bucketKey = !rateLimitBuckets.has(key) && rateLimitBuckets.size >= MAX_RATE_LIMIT_BUCKETS
+    ? `__overflow__:${limit}:${windowMs}`
+    : key;
+  let bucket = rateLimitBuckets.get(bucketKey);
   if (!bucket || bucket.resetAt <= now) {
-    if (!bucket && rateLimitBuckets.size >= MAX_RATE_LIMIT_BUCKETS) {
-      // Keep attacker-controlled client IPs from growing this map without bound.
-      const oldestKey = rateLimitBuckets.keys().next().value;
-      if (oldestKey !== undefined) rateLimitBuckets.delete(oldestKey);
-    }
     bucket = { count: 0, resetAt: now + windowMs };
   }
   if (bucket.count >= limit) {
-    rateLimitBuckets.delete(key);
-    rateLimitBuckets.set(key, bucket);
+    rateLimitBuckets.delete(bucketKey);
+    rateLimitBuckets.set(bucketKey, bucket);
     return true;
   }
   bucket.count += 1;
-  rateLimitBuckets.delete(key);
-  rateLimitBuckets.set(key, bucket);
+  rateLimitBuckets.delete(bucketKey);
+  rateLimitBuckets.set(bucketKey, bucket);
   return false;
 };
 
 const requestKey = (req, route) => `${req.ip || req.socket.remoteAddress || 'unknown'}:${route}`;
+
+const rateLimit = (route, limit, windowMs, errorMessage) => async (req, res, next) => {
+  try {
+    if (await isRateLimited(requestKey(req, route), limit, windowMs)) {
+      return res.status(429).json({ error: errorMessage });
+    }
+    next();
+  } catch {
+    return res.status(503).json({ error: 'Request protection is temporarily unavailable' });
+  }
+};
 
 const getSessionCookie = (req) => {
   const cookie = (req.headers.cookie || '').split(';').map((part) => part.trim())
@@ -137,13 +196,63 @@ const clearSessionCookie = (res) => {
   res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT${secure}`);
 };
 
-const readProducts = async () => {
+const getAdminSessionExpiry = async (token) => {
+  if (!/^[a-f0-9]{64}$/.test(token)) return undefined;
+  if (!REDIS_ENABLED) return adminSessions.get(token);
+
+  const value = await redisCommand(['GET', `aura:admin-session:${token}`]);
+  const expiresAt = Number(value);
+  return Number.isFinite(expiresAt) && expiresAt > 0 ? expiresAt : undefined;
+};
+
+const createAdminSession = async (token, expiresAt) => {
+  if (!REDIS_ENABLED) {
+    adminSessions.set(token, expiresAt);
+    return;
+  }
+
+  await redisCommand([
+    'SET',
+    `aura:admin-session:${token}`,
+    String(expiresAt),
+    'PX',
+    String(Math.max(1, expiresAt - Date.now())),
+  ]);
+};
+
+const deleteAdminSession = async (token) => {
+  if (!/^[a-f0-9]{64}$/.test(token)) return;
+  if (!REDIS_ENABLED) {
+    adminSessions.delete(token);
+    return;
+  }
+
+  await redisCommand(['DEL', `aura:admin-session:${token}`]);
+};
+
+const readProductsFile = async () => {
   try {
     const data = await fs.readFile(PRODUCTS_FILE, 'utf8');
-    return JSON.parse(data);
+    const products = JSON.parse(data);
+    return Array.isArray(products) ? products : [];
   } catch {
     return [];
   }
+};
+
+const readProducts = async () => {
+  if (!REDIS_ENABLED) return readProductsFile();
+
+  let storedProducts = await redisCommand(['GET', PRODUCTS_REDIS_KEY]);
+  if (storedProducts === null) {
+    await redisCommand(['SET', PRODUCTS_REDIS_KEY, JSON.stringify(await readProductsFile()), 'NX']);
+    storedProducts = await redisCommand(['GET', PRODUCTS_REDIS_KEY]);
+  }
+
+  if (typeof storedProducts !== 'string') throw new Error('Product catalog storage is invalid');
+  const products = JSON.parse(storedProducts);
+  if (!Array.isArray(products)) throw new Error('Product catalog storage is invalid');
+  return products;
 };
 
 const validateProductInput = (input) => {
@@ -157,7 +266,7 @@ const validateProductInput = (input) => {
     return 'Product price is invalid';
   }
 
-  if (typeof input.image !== 'string' || input.image.length > 12 * 1024 * 1024) {
+  if (typeof input.image !== 'string' || input.image.length > 4 * 1024 * 1024) {
     return 'Product image is required or too large';
   }
   const isRasterDataUrl = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*$/.test(input.image);
@@ -176,6 +285,11 @@ const validateProductInput = (input) => {
 };
 
 const writeProducts = async (products) => {
+  if (REDIS_ENABLED) {
+    await redisCommand(['SET', PRODUCTS_REDIS_KEY, JSON.stringify(products)]);
+    return;
+  }
+
   await fs.writeFile(PRODUCTS_FILE, JSON.stringify(products, null, 2));
 };
 
@@ -186,12 +300,27 @@ const safeEqual = (provided, expected) => {
   return providedBuffer.length === expectedBuffer.length && timingSafeEqual(providedBuffer, expectedBuffer);
 };
 
-const requireAdmin = (req, res, next) => {
+const requireAdmin = async (req, res, next) => {
   const token = getSessionCookie(req);
-  const expiresAt = adminSessions.get(token);
+  if (!/^[a-f0-9]{64}$/.test(token)) {
+    clearSessionCookie(res);
+    return res.status(401).json({ error: 'Admin authentication required' });
+  }
 
-  if (!token || !expiresAt || expiresAt <= Date.now()) {
-    if (token) adminSessions.delete(token);
+  let expiresAt;
+  try {
+    expiresAt = await getAdminSessionExpiry(token);
+  } catch {
+    return res.status(503).json({ error: 'Admin authentication is temporarily unavailable' });
+  }
+
+  if (!expiresAt || expiresAt <= Date.now()) {
+    try {
+      await deleteAdminSession(token);
+    } catch {
+      // An expired session remains unauthorized even if its stale key cannot be removed.
+    }
+    clearSessionCookie(res);
     return res.status(401).json({ error: 'Admin authentication required' });
   }
 
@@ -205,30 +334,37 @@ const removeExpiredAdminSessions = (now) => {
 };
 
 // Build Checkout from canonical catalog data; never accept prices from the browser.
-app.post('/create-checkout-session', requireSameOrigin, (req, res, next) => {
-  if (isRateLimited(requestKey(req, 'checkout'), 30, 15 * 60 * 1000)) {
-    return res.status(429).json({ error: 'Too many checkout attempts. Please try again later.' });
-  }
-  next();
-}, express.json({ limit: '16kb' }), async (req, res) => {
+app.post('/create-checkout-session', requireSameOrigin,
+  rateLimit('checkout', 30, 15 * 60 * 1000, 'Too many checkout attempts. Please try again later.'),
+  express.json({ limit: '16kb' }), async (req, res) => {
   try {
     const { items } = req.body || {};
     if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
       return res.status(400).json({ error: 'A valid cart is required' });
     }
 
-    const products = await readProducts();
-    const lineItems = [];
-    let subtotal = 0;
-
+    const requestedQuantities = new Map();
     for (const item of items) {
       const id = Number(item?.id);
       const quantity = Number(item?.quantity ?? 1);
-      const product = products.find((candidate) => Number(candidate.id) === id);
 
       if (!Number.isSafeInteger(id) || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) {
         return res.status(400).json({ error: 'Invalid product or quantity' });
       }
+
+      const totalQuantity = (requestedQuantities.get(id) || 0) + quantity;
+      if (totalQuantity > 99) {
+        return res.status(400).json({ error: 'A product quantity cannot exceed 99' });
+      }
+      requestedQuantities.set(id, totalQuantity);
+    }
+
+    const products = await readProducts();
+    const lineItems = [];
+    let subtotal = 0;
+
+    for (const [id, quantity] of requestedQuantities) {
+      const product = products.find((candidate) => Number(candidate.id) === id);
       if (!product || product.inStock === false) {
         return res.status(400).json({ error: 'A product is unavailable' });
       }
@@ -279,12 +415,9 @@ app.post('/create-checkout-session', requireSameOrigin, (req, res, next) => {
   }
 });
 
-app.get('/api/checkout-session/:sessionId', rejectCrossSiteRead, (req, res, next) => {
-  if (isRateLimited(requestKey(req, 'checkout-verification'), 60, 15 * 60 * 1000)) {
-    return res.status(429).json({ paid: false });
-  }
-  next();
-}, async (req, res) => {
+app.get('/api/checkout-session/:sessionId', rejectCrossSiteRead,
+  rateLimit('checkout-verification', 60, 15 * 60 * 1000, 'Too many checkout verification requests.'),
+  async (req, res) => {
   const { sessionId } = req.params;
   if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId)) {
     return res.status(400).json({ paid: false });
@@ -298,12 +431,9 @@ app.get('/api/checkout-session/:sessionId', rejectCrossSiteRead, (req, res, next
   }
 });
 
-app.post('/api/login', requireSameOrigin, (req, res, next) => {
-  if (isRateLimited(requestKey(req, 'admin-login'), 10, 15 * 60 * 1000)) {
-    return res.status(429).json({ error: 'Too many login attempts. Please try again later.' });
-  }
-  next();
-}, express.json({ limit: '10kb' }), (req, res) => {
+app.post('/api/login', requireSameOrigin,
+  rateLimit('admin-login', 10, 15 * 60 * 1000, 'Too many login attempts. Please try again later.'),
+  express.json({ limit: '10kb' }), async (req, res) => {
   const { username, password } = req.body || {};
   const expectedUsername = process.env.ADMIN_USERNAME;
   const expectedPassword = process.env.ADMIN_PASSWORD;
@@ -319,29 +449,55 @@ app.post('/api/login', requireSameOrigin, (req, res, next) => {
   const token = randomBytes(32).toString('hex');
   const now = Date.now();
   removeExpiredAdminSessions(now);
-  adminSessions.set(token, now + SESSION_TTL_MS);
+  try {
+    await createAdminSession(token, now + SESSION_TTL_MS);
+  } catch {
+    return res.status(503).json({ error: 'Admin authentication is temporarily unavailable' });
+  }
   setSessionCookie(res, token);
   res.json({ success: true, expiresIn: SESSION_TTL_MS });
 });
 
-app.get('/api/verify-token', rejectCrossSiteRead, (req, res) => {
+app.get('/api/verify-token', rejectCrossSiteRead,
+  rateLimit('admin-session-verification', 120, 60 * 1000, 'Too many session verification requests.'),
+  async (req, res) => {
   const token = getSessionCookie(req);
-  const expiresAt = adminSessions.get(token);
+  if (!/^[a-f0-9]{64}$/.test(token)) {
+    clearSessionCookie(res);
+    return res.status(401).json({ valid: false, error: 'Invalid or expired token' });
+  }
+
+  let expiresAt;
+  try {
+    expiresAt = await getAdminSessionExpiry(token);
+  } catch {
+    return res.status(503).json({ valid: false, error: 'Session verification is temporarily unavailable' });
+  }
+
   if (!token || !expiresAt || expiresAt <= Date.now()) {
-    if (token) adminSessions.delete(token);
+    try {
+      await deleteAdminSession(token);
+    } catch {
+      // An expired session remains unauthorized even if its stale key cannot be removed.
+    }
+    clearSessionCookie(res);
     return res.status(401).json({ valid: false, error: 'Invalid or expired token' });
   }
 
   res.json({ valid: true });
 });
 
-app.post('/api/logout', requireSameOrigin, requireAdmin, (req, res) => {
-  adminSessions.delete(getSessionCookie(req));
+app.post('/api/logout', requireSameOrigin, requireAdmin, async (req, res) => {
+  try {
+    await deleteAdminSession(getSessionCookie(req));
+  } catch {
+    return res.status(503).json({ error: 'Admin authentication is temporarily unavailable' });
+  }
   clearSessionCookie(res);
   res.json({ success: true });
 });
 
-app.get('/api/products', async (req, res) => {
+app.get('/api/products', rateLimit('product-catalog', 300, 60 * 1000, 'Too many product catalog requests.'), async (req, res) => {
   try {
     res.json(await readProducts());
   } catch {
@@ -349,7 +505,7 @@ app.get('/api/products', async (req, res) => {
   }
 });
 
-app.post('/api/products', requireSameOrigin, requireAdmin, express.json({ limit: '12mb' }), async (req, res) => {
+app.post('/api/products', requireSameOrigin, requireAdmin, express.json({ limit: '4mb' }), async (req, res) => {
   try {
     const validationError = validateProductInput(req.body);
     if (validationError) return res.status(400).json({ error: validationError });
@@ -364,7 +520,7 @@ app.post('/api/products', requireSameOrigin, requireAdmin, express.json({ limit:
   }
 });
 
-app.put('/api/products/:id', requireSameOrigin, requireAdmin, express.json({ limit: '12mb' }), async (req, res) => {
+app.put('/api/products/:id', requireSameOrigin, requireAdmin, express.json({ limit: '4mb' }), async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).json({ error: 'Invalid product ID' });

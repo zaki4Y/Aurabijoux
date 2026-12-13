@@ -57,6 +57,18 @@ await run('unknown cart product is rejected before Stripe', async () => {
   assert.equal(response.status, 400);
 });
 
+await run('duplicate cart entries cannot exceed the per-product quantity limit', async () => {
+  const response = await fetch(`${API_URL}/create-checkout-session`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: APP_ORIGIN },
+    body: JSON.stringify({ items: [
+      { id: 1, quantity: 99 },
+      { id: 1, quantity: 1 },
+    ] }),
+  });
+  assert.equal(response.status, 400);
+});
+
 await run('product deletion requires an admin session', async () => {
   const response = await fetch(`${API_URL}/api/products/9999999999999`, {
     method: 'DELETE',

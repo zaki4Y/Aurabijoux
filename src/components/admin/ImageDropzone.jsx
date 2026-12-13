@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 
-const MAX_FILE_SIZE = 8 * 1024 * 1024;
+const MAX_FILE_SIZE = 2.5 * 1024 * 1024;
 
 const ImageDropzone = ({ id = 'product-image', value, onChange, error }) => {
   const inputRef = useRef(null);
@@ -17,7 +17,7 @@ const ImageDropzone = ({ id = 'product-image', value, onChange, error }) => {
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      setLocalError('Image must be smaller than 8 MB.');
+      setLocalError('Image must be 2.5 MB or smaller.');
       return;
     }
 

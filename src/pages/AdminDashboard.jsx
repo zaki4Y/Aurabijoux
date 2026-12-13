@@ -42,11 +42,14 @@ const AdminDashboard = () => {
 
   const handleLogout = async () => {
     try {
-      await adminFetch('/api/logout', { method: 'POST' });
+      const response = await adminFetch('/api/logout', { method: 'POST' });
+      if (!response.ok) {
+        throw new Error(`Logout failed with status ${response.status}`);
+      }
+      navigate('/admin/login');
     } catch (error) {
       console.warn('Could not revoke the admin session:', error);
-    } finally {
-      navigate('/admin/login');
+      showToast('Could not confirm logout. Check your connection and try again.', 'error');
     }
   };
 
