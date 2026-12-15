@@ -34,7 +34,7 @@ const formatOption = (value) =>
 
 const SectionHeading = ({ index, title, subtitle }) => (
   <div className="mb-6 flex items-baseline gap-4 border-b border-white/10 pb-4">
-    <span className="font-serif text-3xl leading-none text-primary-500/70">
+    <span aria-hidden="true" className="font-serif text-3xl leading-none text-primary-500/70">
       {index}
     </span>
     <div>
@@ -250,9 +250,22 @@ const ProductForm = () => {
   if (isLoadingProduct) {
     return (
       <AdminShell>
-        <div className="mx-auto flex min-h-[60vh] max-w-5xl flex-col items-center justify-center gap-6 px-6">
-          <div className="h-12 w-12 animate-spin rounded-full border border-white/10 border-t-primary-500" />
-          <p className="admin-label">Preparing the atelier</p>
+        <div role="status" className="mx-auto flex min-h-[60vh] max-w-5xl flex-col items-center justify-center gap-6 px-6 text-center">
+          <div aria-hidden="true" className="h-12 w-12 animate-spin rounded-full border border-white/10 border-t-primary-500" />
+          <p className="admin-label">Loading product details</p>
+        </div>
+      </AdminShell>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <AdminShell>
+        <div className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center px-6 text-center">
+          <div role="alert" className="rounded-2xl border border-semantic-error/35 bg-semantic-error/10 p-6 text-sm leading-relaxed text-[#E7B8B8]">
+            {loadError}
+          </div>
+          <Link to="/admin" className="admin-ghost mt-6 min-h-11">Back to catalogue</Link>
         </div>
       </AdminShell>
     );
@@ -290,7 +303,7 @@ const ProductForm = () => {
             <h1 className="mt-3 font-serif text-4xl tracking-tight text-bone sm:text-5xl">
               {isEdit ? 'Refine the piece' : 'Introduce a new piece'}
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone/45">
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone/70">
               {isEdit
                 ? 'Adjust the details of this creation and save it back to the live catalogue.'
                 : 'Set the details, add a photograph, and publish a new creation to the boutique.'}
@@ -302,20 +315,11 @@ const ProductForm = () => {
             <p className="mt-2 font-serif text-2xl text-bone/70">
               {isEdit ? `N° ${id}` : 'N° —'}
             </p>
-            <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-bone/25">
+            <p className="mt-1 text-xs uppercase tracking-[0.14em] text-bone/65">
               Draft in progress
             </p>
           </div>
         </header>
-
-        {loadError && (
-          <div
-            role="alert"
-            className="mt-8 rounded-xl border border-semantic-error/35 bg-semantic-error/10 px-4 py-3 text-sm text-[#E7B8B8]"
-          >
-            {loadError}
-          </div>
-        )}
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(260px,340px)_1fr] lg:items-start">
           {/* Left rail */}
@@ -324,7 +328,7 @@ const ProductForm = () => {
 
             <div className="admin-panel hidden p-5 lg:block">
               <p className="admin-label">Atelier notes</p>
-              <ul className="mt-3 space-y-3 text-xs leading-relaxed text-bone/40">
+              <ul className="mt-3 space-y-3 text-sm leading-relaxed text-bone/70">
                 <li className="flex gap-2">
                   <span className="text-primary-500">—</span>
                   Photograph on a clean, neutral surface.
@@ -346,7 +350,7 @@ const ProductForm = () => {
             onSubmit={handleSubmit}
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: 'easeOut', delay: 0.05 }}
+            transition={{ duration: 0.35, ease: 'easeOut', delay: 0.03 }}
             className="space-y-6"
             noValidate
           >
@@ -373,6 +377,8 @@ const ProductForm = () => {
                     maxLength={120}
                     value={formData.name}
                     onChange={handleChange}
+                    aria-invalid={Boolean(fieldErrors.name)}
+                    aria-describedby={fieldErrors.name ? 'product-name-error' : undefined}
                     placeholder="Eternal Diamond Ring"
                     className="admin-input"
                   />
@@ -417,14 +423,16 @@ const ProductForm = () => {
                       required
                       value={formData.price}
                       onChange={handleChange}
+                      aria-invalid={Boolean(fieldErrors.price)}
+                      aria-describedby={fieldErrors.price ? 'product-price-error' : undefined}
                       placeholder="3500"
                       className="admin-input pr-12"
                     />
-                    <span className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-[10px] uppercase tracking-[0.2em] text-bone/30">
+                    <span className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-xs uppercase tracking-[0.14em] text-bone/65">
                       DH
                     </span>
                   </div>
-                  <p className="text-[11px] text-bone/30">
+                  <p className="text-xs text-bone/65">
                     Boutique price: {formatPrice(formData.price)}
                   </p>
                 </AdminField>
@@ -446,11 +454,11 @@ const ProductForm = () => {
                       placeholder="4200"
                       className="admin-input pr-12"
                     />
-                    <span className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-[10px] uppercase tracking-[0.2em] text-bone/30">
+                    <span className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-xs uppercase tracking-[0.14em] text-bone/65">
                       DH
                     </span>
                   </div>
-                  <p className="text-[11px] text-bone/30">
+                  <p className="text-xs text-bone/65">
                     Shown as a struck-through reference.
                   </p>
                 </AdminField>
@@ -587,14 +595,15 @@ const ProductForm = () => {
                   <button
                     type="button"
                     onClick={() => navigate('/admin')}
-                    className="admin-ghost"
+                    className="admin-ghost min-h-11"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSaving}
-                    className="admin-cta"
+                    aria-busy={isSaving}
+                    className="admin-cta min-h-11"
                   >
                     {isSaving ? (
                       <>

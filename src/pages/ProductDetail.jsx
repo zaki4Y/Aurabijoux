@@ -48,21 +48,20 @@ const ProductDetail = () => {
   const images = product ? (product.images || [product.image]) : [];
 
   const handleAddToCart = () => {
-    if (product) {
+    if (product?.inStock) {
       addToCart(product);
       showToast(`${product.name} added to cart!`, 'success', 3000);
     }
   };
 
   const handleBuyNow = async () => {
-    if (!product) return;
+    if (!product?.inStock) return;
     
     try {
       window.location.href = await createCheckoutSession([{ id: product.id, quantity: 1 }]);
     } catch (error) {
       console.error('Error:', error);
-      alert(`Checkout Error: ${error.message}. Is the backend server running on port 4242?`);
-      showToast('Error processing checkout', 'error');
+      showToast('We could not start checkout. Please try again.', 'error');
     }
   };
 
@@ -71,8 +70,8 @@ const ProductDetail = () => {
       hasIntersected ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
     }`}>
       {loading ? (
-        <div className="flex justify-center items-center min-h-[50vh]">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary-500"></div>
+        <div role="status" aria-label="Loading product" className="flex justify-center items-center min-h-[50vh]">
+          <div aria-hidden="true" className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary-500"></div>
         </div>
       ) : error ? (
         <div className="container-luxury text-center">
@@ -89,8 +88,9 @@ const ProductDetail = () => {
         <div className="container-luxury">
           <div className="mb-8">
             <button
+              type="button"
               onClick={() => navigate(-1)}
-              className="text-neutral-700 dark:text-neutral-100 dark:hover:text-primary-300 hover:text-primary-500 transition-colors duration-300 flex items-center space-x-2"
+              className="inline-flex min-h-11 items-center gap-2 px-3 text-neutral-700 dark:text-neutral-100 dark:hover:text-primary-300 hover:text-primary-500 transition-colors duration-300"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -117,6 +117,9 @@ const ProductDetail = () => {
                     <button
                       key={index}
                       onClick={() => setSelectedImageIndex(index)}
+                      type="button"
+                      aria-label={`Show product image ${index + 1} of ${images.length}`}
+                      aria-pressed={selectedImageIndex === index}
                       className={`aspect-square rounded-lg overflow-hidden border-2 transition-all duration-300 ${
                         selectedImageIndex === index
                           ? 'border-primary-500 shadow-glow'
@@ -168,7 +171,7 @@ const ProductDetail = () => {
                         <dt className="font-medium text-neutral-900 dark:text-neutral-100 w-32 capitalize">
                           {key.replace(/([A-Z])/g, ' $1').trim()}:
                         </dt>
-                        <dd className="text-neutral-700">{value}</dd>
+                        <dd className="text-neutral-700 dark:text-neutral-200">{value}</dd>
                       </div>
                     ))}
                   </dl>
@@ -179,13 +182,15 @@ const ProductDetail = () => {
               <div className="space-y-4">
                 <button
                   onClick={handleAddToCart}
-                  className="w-full btn-primary text-lg py-6"
+                  disabled={!product.inStock}
+                  className="w-full btn-primary text-lg py-6 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none"
                 >
-                  Add to Cart
+                  {product.inStock ? 'Add to Cart' : 'Out of Stock'}
                 </button>
                 <button
                   onClick={handleBuyNow}
-                  className="block w-full btn-secondary text-center text-lg py-6"
+                  disabled={!product.inStock}
+                  className="block w-full btn-secondary text-center text-lg py-6 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Buy Now
                 </button>
@@ -193,7 +198,7 @@ const ProductDetail = () => {
 
               {/* Additional Info */}
               <div className="mt-8 pt-8 border-t border-neutral-300">
-                <div className="space-y-4 text-sm text-neutral-700">
+                <div className="space-y-4 text-sm text-neutral-700 dark:text-neutral-200">
                   <div className="flex items-center space-x-2">
                     <svg className="w-5 h-5 text-semantic-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -204,7 +209,7 @@ const ProductDetail = () => {
                     <svg className="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span>Free Shipping on orders over $500</span>
+                    <span>Free shipping on orders of 500 MAD or more</span>
                   </div>
                   <div className="flex items-center space-x-2">
                     <svg className="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">

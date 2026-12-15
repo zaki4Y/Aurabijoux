@@ -65,7 +65,8 @@ const Checkout = () => {
                 type="button"
                 onClick={handleCheckout}
                 disabled={isSubmitting}
-                className="mt-8 w-full btn-primary text-lg py-6 disabled:opacity-50 disabled:cursor-not-allowed"
+                aria-busy={isSubmitting}
+                className="mt-8 w-full btn-primary text-lg py-6 disabled:opacity-60 disabled:cursor-wait"
               >
                 {isSubmitting ? 'Preparing secure checkout…' : 'Continue to secure payment'}
               </button>
@@ -73,7 +74,7 @@ const Checkout = () => {
           </div>
 
           <aside className="lg:col-span-1">
-            <div className="card-glass p-8 sticky top-24 dark:bg-neutral-800 dark:border-neutral-700">
+            <div className="card-glass p-6 sm:p-8 lg:sticky lg:top-24 dark:bg-neutral-800 dark:border-neutral-700">
               <h2 className="text-2xl font-serif font-medium mb-6">Order Summary</h2>
               <div className="space-y-4 mb-6">
                 {items.map((item) => (

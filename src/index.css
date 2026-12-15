@@ -18,6 +18,11 @@
 }
 
 @layer components {
+  header nav a,
+  footer ul a {
+    @apply inline-flex min-h-11 items-center;
+  }
+
   .btn-primary {
     @apply bg-neutral-900 text-neutral-100 px-12 py-4 rounded font-medium text-base tracking-wide transition-all duration-300 ease-in-out hover:bg-neutral-700 hover:-translate-y-0.5 hover:shadow-glow active:translate-y-0 active:scale-95 focus:shadow-focus relative overflow-hidden dark:bg-primary-500 dark:text-neutral-900 dark:hover:bg-primary-700 dark:hover:text-neutral-100 dark:shadow-glow;
   }
@@ -149,15 +154,15 @@
   }
 
   .admin-label {
-    @apply text-[10px] font-medium uppercase tracking-[0.24em] text-bone/45;
+    @apply text-xs font-medium uppercase tracking-[0.18em] text-bone/70;
   }
 
   .admin-input {
-    @apply w-full border-0 border-b border-white/15 bg-transparent px-0 py-3 text-base text-bone transition-colors duration-300 placeholder:text-bone/25 focus:border-primary-500 focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0;
+    @apply w-full border-0 border-b border-white/15 bg-transparent px-0 py-3 text-base text-bone transition-colors duration-300 placeholder:text-bone/50 focus:border-primary-500 focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0;
   }
 
   .admin-textarea {
-    @apply w-full rounded-xl border border-white/10 bg-white/[0.025] px-4 py-3 text-base leading-relaxed text-bone transition-colors duration-300 placeholder:text-bone/25 focus:border-primary-500/60 focus:outline-none focus:ring-1 focus:ring-primary-500/30 focus-visible:ring-offset-0;
+    @apply w-full rounded-xl border border-white/10 bg-white/[0.025] px-4 py-3 text-base leading-relaxed text-bone transition-colors duration-300 placeholder:text-bone/50 focus:border-primary-500/60 focus:outline-none focus:ring-1 focus:ring-primary-500/30 focus-visible:ring-offset-0;
   }
 
   .admin-select {
@@ -397,6 +402,42 @@
 
   50% {
     box-shadow: 0 0 30px rgba(185, 155, 107, 0.6);
+  }
+}
+
+/* Keep reveal and image transitions responsive without changing the motion style. */
+@media (prefers-reduced-motion: no-preference) {
+  [class~="duration-1000"],
+  [class~="duration-[2s]"],
+  [class~="duration-[1.5s]"] {
+    transition-duration: 300ms;
+  }
+
+  [class~="delay-200"] {
+    transition-delay: 50ms;
+  }
+
+  [class~="delay-400"] {
+    transition-delay: 100ms;
+  }
+}
+
+@media (max-width: 639px) {
+  [class~="py-xxxl"] {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+
+  [class~="mb-xxl"] {
+    margin-bottom: 3rem;
+  }
+
+  [class~="gap-xxl"] {
+    gap: 2rem;
+  }
+
+  [class~="gap-lg"] {
+    gap: 1.5rem;
   }
 }
 

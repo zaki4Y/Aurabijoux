@@ -10,6 +10,7 @@ const AdminField = ({
   children,
 }) => {
   const Label = id ? 'label' : 'span';
+  const errorId = id && error ? `${id}-error` : undefined;
 
   return (
     <div className={`space-y-2 ${className}`}>
@@ -23,12 +24,12 @@ const AdminField = ({
           )}
         </Label>
         {hint && (
-          <span className="text-[11px] tracking-wide text-bone/30">{hint}</span>
+          <span className="text-xs tracking-wide text-bone/70">{hint}</span>
         )}
       </div>
       {children}
       {error && (
-        <p className="text-xs text-semantic-error" role="alert">
+        <p id={errorId} className="text-sm text-semantic-error" role="alert">
           {error}
         </p>
       )}

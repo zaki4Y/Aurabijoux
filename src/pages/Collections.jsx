@@ -93,6 +93,8 @@ const Collections = () => {
             <img 
               src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=1600&q=80" 
               alt="Timeless Classics Collection" 
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-[1.5s]"
             />
           </RevealSection>
@@ -107,6 +109,8 @@ const Collections = () => {
             <img 
               src="https://images.unsplash.com/photo-1635767798638-3e25273a8236?w=1600&q=80" 
               alt="Modern Elegance Collection" 
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-[1.5s]"
             />
           </RevealSection>
@@ -155,6 +159,8 @@ const Collections = () => {
             <img 
               src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=1600&q=80" 
               alt="Precious Stones Collection" 
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-[1.5s]"
             />
           </RevealSection>
@@ -193,6 +199,8 @@ const Collections = () => {
             <img 
               src="https://images.unsplash.com/photo-1531995811006-35cb42e1a022?q=80&w=2000&auto=format&fit=crop" 
               alt="The Atelier - Jewelry Craftsmanship" 
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-[1.5s]"
             />
           </RevealSection>

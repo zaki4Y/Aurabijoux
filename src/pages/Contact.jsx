@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useIntersectionObserver } from '../hooks/useIntersectionObserver';
-import { useToast } from '../context/ToastContext';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -10,14 +9,12 @@ const Contact = () => {
     subject: '',
     message: ''
   });
-  const { showToast } = useToast();
+  const [submitNotice, setSubmitNotice] = useState('');
   const [ref, , hasIntersected] = useIntersectionObserver();
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Handle form submission
-    showToast('Thank you for your message! We will get back to you soon.', 'success', 5000);
-    setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
+    setSubmitNotice('This form is not connected yet, so your message was not sent. Your details are still here. Please email hello@aura-jewelry.com instead.');
   };
 
   const handleChange = (e) => {
@@ -80,7 +77,7 @@ const Contact = () => {
                   </div>
                   <div>
                     <h3 className="font-medium text-neutral-900 mb-1">Email</h3>
-                    <p className="text-neutral-700">hello@aura-jewelry.com</p>
+                    <a className="text-primary-600 underline underline-offset-4 hover:text-primary-400 dark:text-primary-300" href="mailto:hello@aura-jewelry.com">hello@aura-jewelry.com</a>
                   </div>
                 </div>
 
@@ -103,6 +100,14 @@ const Contact = () => {
           <div>
             <div className="card-glass p-8">
               <h2 className="text-2xl font-serif font-medium mb-6">Send us a Message</h2>
+              <p className="mb-5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+                This form is not connected to a message service yet. To make sure your message reaches us, email hello@aura-jewelry.com.
+              </p>
+              {submitNotice && (
+                <p id="contact-form-status" role="status" aria-live="polite" className="mb-5 rounded-lg border border-semantic-error/40 bg-semantic-error/10 px-4 py-3 text-sm text-neutral-100">
+                  {submitNotice}
+                </p>
+              )}
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div>
                   <label htmlFor="name" className="block text-sm font-medium text-neutral-700 mb-2">

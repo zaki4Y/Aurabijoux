@@ -8,13 +8,13 @@ import AdminField from '../components/admin/AdminField';
 const container = {
   hidden: {},
   show: {
-    transition: { staggerChildren: 0.08, delayChildren: 0.1 },
+    transition: { staggerChildren: 0.06, delayChildren: 0.04 },
   },
 };
 
 const item = {
   hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
+    show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: 'easeOut' } },
 };
 
 const AdminLogin = () => {
@@ -55,7 +55,7 @@ const AdminLogin = () => {
     } catch (error) {
       console.error('Login error:', error);
       setErrorMessage(
-        'Cannot reach the atelier server. Make sure the backend is running on port 4242.'
+        'We could not connect just now. Check your connection and try again.'
       );
     } finally {
       setIsSubmitting(false);
@@ -117,7 +117,7 @@ const AdminLogin = () => {
               <h2 className="mt-4 font-serif text-3xl text-bone sm:text-4xl">
                 Welcome back.
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-bone/45">
+              <p className="mt-3 text-sm leading-relaxed text-bone/70">
                 Sign in to curate the Aura collection.
               </p>
             </motion.div>
@@ -270,7 +270,7 @@ const AdminLogin = () => {
                 </svg>
                 Return to boutique
               </Link>
-              <p className="text-[10px] uppercase tracking-[0.18em] text-bone/25">
+              <p className="text-xs uppercase tracking-[0.14em] text-bone/65">
                 Authorised personnel only
               </p>
             </motion.div>

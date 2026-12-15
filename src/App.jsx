@@ -59,8 +59,11 @@ function App() {
           <ScrollToTop />
           <UnicornBackground />
           <div className="flex flex-col min-h-screen transition-colors duration-300 relative z-10">
+            <a href="#main-content" className="sr-only fixed left-4 top-4 z-[100] rounded-lg bg-primary-500 px-4 py-3 font-medium text-ink-950 focus:not-sr-only focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-primary-300">
+              Skip to main content
+            </a>
             <Header />
-            <main className="flex-grow pt-24">
+            <main id="main-content" tabIndex={-1} className="flex-grow pt-24 focus:outline-none">
               <Routes>
                 <Route path="/" element={<Home />} />
                 {/* Legacy routes used by automated tests */}

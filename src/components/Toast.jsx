@@ -48,7 +48,8 @@ const Toast = ({ message, type = 'success', onClose, duration = 3000, isVisible 
           exit={{ opacity: 0, y: -40 }}
           transition={{ type: 'spring', stiffness: 380, damping: 32 }}
           className={`backdrop-blur-xl glass-strong px-6 py-4 rounded-lg shadow-strong flex items-center space-x-3 min-w-[300px] max-w-md ${typeBg[type]} ${typeText[type]}`}
-          role="alert"
+          role={type === 'error' ? 'alert' : 'status'}
+          aria-live={type === 'error' ? 'assertive' : 'polite'}
         >
           <div className="flex-shrink-0">
             {iconStyles[type]}
@@ -56,7 +57,8 @@ const Toast = ({ message, type = 'success', onClose, duration = 3000, isVisible 
           <p className={`flex-1 font-medium ${typeText[type]}`}>{message}</p>
           <button
             onClick={onClose}
-            className={"flex-shrink-0 hover:opacity-75 transition-opacity duration-200"}
+            type="button"
+            className="inline-flex min-h-11 min-w-11 flex-shrink-0 items-center justify-center rounded-full hover:opacity-75 transition-opacity duration-200"
             aria-label="Close notification"
           >
             <svg className={`w-5 h-5 ${typeText[type]}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">

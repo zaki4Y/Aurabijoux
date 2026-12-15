@@ -45,7 +45,7 @@ const ImageDropzone = ({ id = 'product-image', value, onChange, error }) => {
             type="button"
             onClick={() => setMode(tab.value)}
             aria-pressed={mode === tab.value}
-            className={`rounded-full px-4 py-1.5 text-[10px] font-medium uppercase tracking-[0.18em] transition-all duration-300 focus-visible:ring-offset-ink-900 ${
+            className={`min-h-11 rounded-full px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] transition-all duration-300 focus-visible:ring-offset-ink-900 ${
               mode === tab.value
                 ? 'bg-primary-500/15 text-primary-200'
                 : 'text-bone/35 hover:text-bone/70'
@@ -103,7 +103,7 @@ const ImageDropzone = ({ id = 'product-image', value, onChange, error }) => {
                 browse files
               </button>
             </p>
-            <p className="mt-1 text-[11px] text-bone/30">JPG, PNG, WebP or GIF · up to 8 MB</p>
+            <p className="mt-1 text-xs text-bone/65">JPG, PNG, WebP or GIF · up to 2.5 MB</p>
           </div>
         </div>
       ) : (
@@ -123,7 +123,7 @@ const ImageDropzone = ({ id = 'product-image', value, onChange, error }) => {
             }}
             className="admin-textarea"
           />
-          <p className="mt-2 text-[11px] text-bone/30">
+          <p className="mt-2 text-xs text-bone/65">
             Paste a direct link to a hosted photograph.
           </p>
         </div>
@@ -137,7 +137,7 @@ const ImageDropzone = ({ id = 'product-image', value, onChange, error }) => {
             className="h-14 w-14 rounded-xl object-cover ring-1 ring-white/10"
           />
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] uppercase tracking-[0.18em] text-bone/35">
+            <p className="text-xs uppercase tracking-[0.14em] text-bone/65">
               Selected image
             </p>
             <p className="truncate text-xs text-bone/60">
@@ -147,7 +147,7 @@ const ImageDropzone = ({ id = 'product-image', value, onChange, error }) => {
           <button
             type="button"
             onClick={() => onChange('')}
-            className="rounded-full border border-white/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] text-bone/40 transition-colors hover:border-semantic-error/40 hover:text-semantic-error focus-visible:ring-offset-ink-900"
+            className="min-h-11 rounded-full border border-white/10 px-4 py-2 text-xs uppercase tracking-[0.14em] text-bone/70 transition-colors hover:border-semantic-error/40 hover:text-semantic-error focus-visible:ring-offset-ink-900"
           >
             Remove
           </button>

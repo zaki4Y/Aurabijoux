@@ -27,7 +27,7 @@ const AdminSwitch = ({ name, checked, onChange, label, description }) => {
       <span className="min-w-0">
         <span className="block text-sm font-medium text-bone/90">{label}</span>
         {description && (
-          <span className="mt-1 block text-xs leading-relaxed text-bone/40">
+          <span className="mt-1 block text-sm leading-relaxed text-bone/70">
             {description}
           </span>
         )}

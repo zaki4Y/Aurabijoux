@@ -20,28 +20,9 @@ const Footer = () => {
                   Where exceptional craftsmanship meets enduring beauty.
                 </p>
 
-                <form className="mt-6 flex items-center gap-2" onSubmit={(e) => e.preventDefault()}>
-                  <div className="flex-1">
-                    <label htmlFor="footer-email" className="sr-only">Email</label>
-                    <input 
-                      id="footer-email" 
-                      type="email" 
-                      required 
-                      placeholder="Your email" 
-                      className="w-full rounded-full bg-white/5 text-neutral-100 placeholder-neutral-400 px-4 py-3 text-sm ring-1 ring-white/10 focus:ring-2 focus:ring-primary-500/30 outline-none transition-all duration-300"
-                    />
-                  </div>
-                  <button type="submit" className="inline-flex items-center gap-2 rounded-full bg-primary-500 text-neutral-100 px-4 py-3 text-sm ring-1 ring-primary-500/30 hover:bg-primary-600 transition font-medium">
-                    Subscribe
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-                      <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path>
-                      <path d="m21.854 2.147-10.94 10.939"></path>
-                    </svg>
-                  </button>
-                </form>
-                <p className="mt-2 text-xs text-neutral-500">
-                  Monthly updates. No spam.
-                </p>
+                <Link to="/contact" className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full border border-primary-500/50 px-5 py-3 text-sm font-medium text-primary-100 transition-colors hover:bg-primary-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-300">
+                  Contact the atelier
+                </Link>
               </div>
 
               {/* Links */}
@@ -98,21 +79,22 @@ const Footer = () => {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-neutral-200 tracking-tight">
-                    Legal
+                    Help
                   </p>
                   <ul className="mt-3 space-y-2 text-sm text-neutral-400">
-                    <li>
-                      <Link to="/privacy" className="hover:text-primary-500 transition">
-                        Privacy
-                      </Link>
-                    </li>
-                    <li>
-                      <Link to="/terms" className="hover:text-primary-500 transition">Terms</Link>
-                    </li>
                     <li>
                       <Link to="/shipping" className="hover:text-primary-500 transition">
                         Shipping
                       </Link>
+                    </li>
+                    <li>
+                      <Link to="/returns" className="hover:text-primary-500 transition">Returns</Link>
+                    </li>
+                    <li>
+                      <Link to="/care" className="hover:text-primary-500 transition">Jewelry Care</Link>
+                    </li>
+                    <li>
+                      <Link to="/size-guide" className="hover:text-primary-500 transition">Size Guide</Link>
                     </li>
                   </ul>
                 </div>
@@ -124,7 +106,7 @@ const Footer = () => {
               <p className="text-xs text-neutral-500">
                 © 2025 Aura Fine Jewelry. All rights reserved.
               </p>
-              <div className="flex items-center gap-2">
+              <div className="hidden">
                 <a href="#"
                   className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/5 ring-1 ring-white/10 hover:bg-white/10 transition text-neutral-400 hover:text-primary-500">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
